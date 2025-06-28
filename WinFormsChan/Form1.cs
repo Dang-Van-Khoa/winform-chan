@@ -146,12 +146,12 @@ namespace WinFormsChan
             else
             {
                 button1.Text = "Chơi";
-                MessageBox.Show("Cập nhật hoàn tất!");
+                //MessageBox.Show("Cập nhật hoàn tất!");
             }
 
             button1.Enabled = true;
 
-            MessageBox.Show("Cập nhật hoàn tất!");
+            //MessageBox.Show("Cập nhật hoàn tất!");
             if (failedDownloads.Count > 0)
             {
                 var result = MessageBox.Show("Một số file tải lỗi. Bạn có muốn thử lại?", "Tải lỗi", MessageBoxButtons.YesNo);
