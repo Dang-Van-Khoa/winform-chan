@@ -114,8 +114,6 @@ namespace WinFormsChan
                         button1.Text = $"Đang tải... {currentMB:F1} MB / {totalMB:F1} MB";
                     });
                 });
-
-
                 if (!success)
                 {
                     failedDownloads.Add(file.savePath);
