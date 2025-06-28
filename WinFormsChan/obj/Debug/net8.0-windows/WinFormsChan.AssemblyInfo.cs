@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WinFormsChan")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a4344b3e73201bf28086cf4f63f33fe7ac80e3db")]
 [assembly: System.Reflection.AssemblyProductAttribute("WinFormsChan")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WinFormsChan")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
