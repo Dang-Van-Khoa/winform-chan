@@ -1,16 +1,22 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
+using System.Runtime.Intrinsics.Arm;
+using System.Security.Cryptography;
+using System.Text;
 using System.Windows.Forms;
+using System.Xml;
 
 namespace WinFormsChan
 {
     public partial class Form1 : Form
     {
-        string gameExePath = "ChansdWin/Chắn Dân Gian.exe";
-        string versionFilePath = "version.txt";
-        string remoteVersionUrl = "https://your-cdn.com/version.txt";
+        string gameExePath = "Data/window-standalone/Chắn Dân Gian.exe";
+        Process gameProcess = null;
+        List<string> failedDownloads = new List<string>();
         public Form1()
         {
             InitializeComponent();
@@ -18,41 +24,24 @@ namespace WinFormsChan
         }
         private void CheckVersion()
         {
-            string currentVersion = File.Exists(versionFilePath) ? File.ReadAllText(versionFilePath) : "0.0";
-            string remoteVersion = GetRemoteVersion();
-
-            if (currentVersion != remoteVersion)
-            {
-                button1.Text = "Cập nhật";
-                button1.Click += (s, e) => StartUpdate(remoteVersion);
-            }
-            else
-            {
-                button1.Text = "Chơi";
-                button1.Click += (s, e) => StartGame();
-            }
+            StartUpdate();
         }
 
-        private string GetRemoteVersion()
+        private void AddListenerClick()
         {
-            try
-            {
-                using (WebClient client = new WebClient())
-                {
-                    return client.DownloadString(remoteVersionUrl).Trim();
-                }
-            }
-            catch
-            {
-                return "0.0"; // fallback
-            }
+            button1.Click += (s, e) => StartGame();
         }
-
         private void StartGame()
         {
             if (File.Exists(gameExePath))
             {
-                Process.Start(gameExePath);
+                if (gameProcess != null && !gameProcess.HasExited)
+                {
+                    MessageBox.Show("Game đang chạy.");
+                    return;
+                }
+
+                gameProcess = Process.Start(gameExePath);
                 Application.Exit();
             }
             else
@@ -61,10 +50,315 @@ namespace WinFormsChan
             }
         }
 
-        private void StartUpdate(string newVersion)
+        private async void StartUpdate()
         {
-            // Ví dụ đơn giản: tải 1 zip bundle mới về, ghi đè, rồi cập nhật version.txt
-            MessageBox.Show("Cập nhật chưa được hiện thực. Bạn có thể viết thêm logic tại đây.");
+            button1.Text = "Đang kiểm tra bản cập nhật...";
+
+            button1.Enabled = false;
+
+            string configUrl = "https://avt.chansdonline.com/chanunity/window-standalone/config/WindowConfigData.json";
+            string manifestFilename = "manifest.json";
+            string persistentPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data");
+            string localManifestPath = Path.Combine(persistentPath, manifestFilename);
+
+            WindowsConfig config = await RetryDownload<WindowsConfig>(configUrl);
+            if (config == null || config.url.Count == 0)
+            {
+                MessageBox.Show("Không thể tải config.");
+                button1.Text = "Lỗi cập nhật";
+                button1.Enabled = true;
+                return;
+            }
+
+            Random rnd = new Random();
+            string selectedUrl = config.url[rnd.Next(0, config.url.Count)];
+            string baseUrl = $"{selectedUrl}/{config.version}/";
+            string manifestUrl = baseUrl + manifestFilename;
+
+            BuildWin build = await RetryDownload<BuildWin>(manifestUrl);
+            if (build == null || build.windowInfo.Count == 0)
+            {
+                MessageBox.Show("Không thể tải manifest.");
+                button1.Text = "Lỗi manifest";
+                button1.Enabled = true;
+                return;
+            }
+
+            List<WindowInfo> oldManifest = File.Exists(localManifestPath)
+                ? JsonConvert.DeserializeObject<List<WindowInfo>>(File.ReadAllText(localManifestPath))
+                : new List<WindowInfo>();
+
+            var filesToDownload = build.windowInfo.Where(f => f.IsNeedDownload(persistentPath)).ToList();
+            long totalBytes = filesToDownload.Sum(f => f.len);
+            long downloaded = 0;
+
+            failedDownloads.Clear();
+
+            foreach (var file in filesToDownload)
+            {
+                string fullPath = Path.Combine(persistentPath, file.savePath);
+                string url = baseUrl + Path.GetFileName(file.savePath);
+                string dir = Path.GetDirectoryName(fullPath);
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+
+                bool success = await DownloadFileWithProgress(url, fullPath, file.len, progress =>
+                {
+                    long currentFileDownloaded = (long)(file.len * (progress / 100.0));
+                    long currentTotal = downloaded + currentFileDownloaded;
+
+                    double currentMB = currentTotal / (1024.0 * 1024.0);
+                    double totalMB = totalBytes / (1024.0 * 1024.0);
+
+                    button1.Invoke(() =>
+                    {
+                        button1.Text = $"Đang tải... {currentMB:F1} MB / {totalMB:F1} MB";
+                    });
+                });
+
+
+                if (!success)
+                {
+                    failedDownloads.Add(file.savePath);
+                }
+                else
+                {
+                    downloaded += file.len;
+                }
+            }
+
+            // Xoá file cũ không còn trong manifest mới
+            var newPaths = new HashSet<string>(build.windowInfo.Select(f => f.savePath));
+            foreach (var old in oldManifest)
+            {
+                if (!newPaths.Contains(old.savePath))
+                {
+                    string full = Path.Combine(persistentPath, old.savePath);
+                    if (File.Exists(full)) File.Delete(full);
+                }
+            }
+
+            // Ghi manifest mới
+            File.WriteAllText(localManifestPath, JsonConvert.SerializeObject(build.windowInfo, Newtonsoft.Json.Formatting.Indented));
+
+            if (failedDownloads.Count > 0)
+            {
+                button1.Text = "Tải lỗi - Thử lại";
+                MessageBox.Show("Một số file không thể tải. Nhấn nút để thử lại.");
+            }
+            else
+            {
+                button1.Text = "Chơi";
+                MessageBox.Show("Cập nhật hoàn tất!");
+            }
+
+            button1.Enabled = true;
+
+            MessageBox.Show("Cập nhật hoàn tất!");
+            if (failedDownloads.Count > 0)
+            {
+                var result = MessageBox.Show("Một số file tải lỗi. Bạn có muốn thử lại?", "Tải lỗi", MessageBoxButtons.YesNo);
+                if (result == DialogResult.Yes)
+                {
+                    failedDownloads.Clear();
+                    await Task.Run(() => StartUpdate());
+                }
+            }
+            else
+            {
+                AddListenerClick();
+            }
         }
+        private async Task<bool> DownloadFileWithProgress(string url, string fullPath, long expectedLength, Action<int> onProgress)
+        {
+            try
+            {
+                var request = WebRequest.CreateHttp(url);
+                using var response = await request.GetResponseAsync();
+                using var stream = response.GetResponseStream();
+                using var fs = new FileStream(fullPath, FileMode.Create, FileAccess.Write, FileShare.None);
+
+                long totalBytes = response.ContentLength > 0 ? response.ContentLength : expectedLength;
+                long downloaded = 0;
+                byte[] buffer = new byte[8192];
+                int bytesRead;
+                while ((bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+                {
+                    await fs.WriteAsync(buffer, 0, bytesRead);
+                    downloaded += bytesRead;
+
+                    int percent = (int)((downloaded / (double)totalBytes) * 100);
+                    onProgress?.Invoke(percent);
+                }
+
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+        private async Task<T> RetryDownload<T>(string url, int maxRetries = 3)
+        {
+            using var client = new WebClient();
+            for (int i = 0; i < maxRetries; i++)
+            {
+                try
+                {
+                    string json = await client.DownloadStringTaskAsync(url);
+                    return JsonConvert.DeserializeObject<T>(json);
+                }
+                catch
+                {
+                    await Task.Delay(1000);
+                }
+            }
+            return default;
+        }
+
+    }
+}
+   
+
+public class WindowsConfig
+{
+    public string version { get; set; }
+    public List<string> url { get; set; }
+}
+
+public class WindowInfo
+{
+    public string savePath { get; set; }
+    public long len { get; set; }
+    public string hash { get; set; }
+
+    public bool IsNeedDownload(string rootPath)
+    {
+        string path = Path.Combine(rootPath, savePath);
+        if (!File.Exists(path)) return true;
+
+        using var fs = File.OpenRead(path);
+        return fs.Length != len || GetCRC32Hash(fs) != hash;
+    }
+    private static readonly CRC32 crc32 = new CRC32();
+    public static string GetCRC32Hash(Stream input)
+    {
+        var data = crc32.ComputeHash(input);
+        return ToHash(data);
+    }
+    static string ToHash(byte[] data)
+    {
+        var sb = new StringBuilder();
+        foreach (var t in data)
+            sb.Append(t.ToString("x2"));
+        return sb.ToString();
+    }
+}
+
+public class BuildWin
+{
+    public List<WindowInfo> windowInfo { get; set; }
+}
+
+sealed class CRC32 : HashAlgorithm
+{
+    private const UInt32 DefaultPolynomial = 0xedb88320u;
+    private const UInt32 DefaultSeed = 0xffffffffu;
+
+    static UInt32[] _defaultTable;
+
+    readonly UInt32 _seed;
+    readonly UInt32[] _table;
+    UInt32 _hash;
+
+    public CRC32()
+        : this(DefaultPolynomial, DefaultSeed)
+    {
+    }
+
+    public CRC32(UInt32 polynomial, UInt32 seed)
+    {
+        if (!BitConverter.IsLittleEndian)
+            throw new PlatformNotSupportedException("Not supported on Big Endian processors");
+
+        _table = InitializeTable(polynomial);
+        this._seed = _hash = seed;
+    }
+
+    public override void Initialize()
+    {
+        _hash = _seed;
+    }
+
+    protected override void HashCore(byte[] array, int ibStart, int cbSize)
+    {
+        _hash = CalculateHash(_table, _hash, array, ibStart, cbSize);
+    }
+
+    protected override byte[] HashFinal()
+    {
+        var hashBuffer = UInt32ToBigEndianBytes(~_hash);
+        HashValue = hashBuffer;
+        return hashBuffer;
+    }
+
+    public override int HashSize
+    {
+        get { return 32; }
+    }
+
+    public static UInt32 Compute(byte[] buffer)
+    {
+        return Compute(DefaultSeed, buffer);
+    }
+
+    public static UInt32 Compute(UInt32 seed, byte[] buffer)
+    {
+        return Compute(DefaultPolynomial, seed, buffer);
+    }
+
+    public static UInt32 Compute(UInt32 polynomial, UInt32 seed, byte[] buffer)
+    {
+        return ~CalculateHash(InitializeTable(polynomial), seed, buffer, 0, buffer.Length);
+    }
+
+    static UInt32[] InitializeTable(UInt32 polynomial)
+    {
+        if (polynomial == DefaultPolynomial && _defaultTable != null)
+            return _defaultTable;
+
+        var createTable = new UInt32[256];
+        for (var i = 0; i < 256; i++)
+        {
+            var entry = (UInt32)i;
+            for (var j = 0; j < 8; j++)
+                if ((entry & 1) == 1)
+                    entry = (entry >> 1) ^ polynomial;
+                else
+                    entry >>= 1;
+            createTable[i] = entry;
+        }
+
+        if (polynomial == DefaultPolynomial)
+            _defaultTable = createTable;
+
+        return createTable;
+    }
+
+    static UInt32 CalculateHash(UInt32[] table, UInt32 seed, IList<byte> buffer, int start, int size)
+    {
+        var hash = seed;
+        for (var i = start; i < start + size; i++)
+            hash = (hash >> 8) ^ table[buffer[i] ^ hash & 0xff];
+        return hash;
+    }
+
+    static byte[] UInt32ToBigEndianBytes(UInt32 uint32)
+    {
+        var result = BitConverter.GetBytes(uint32);
+
+        if (BitConverter.IsLittleEndian)
+            Array.Reverse(result);
+
+        return result;
     }
 }
