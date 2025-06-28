@@ -14,7 +14,10 @@ namespace WinFormsChan
 {
     public partial class Form1 : Form
     {
-        string gameExePath = "Data/window-standalone/Chắn Dân Gian.exe";
+        string gameExePath = Path.Combine(
+    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+    "ChanDanGian", "Data", "window-standalone", "Chắn Dân Gian.exe"
+);
         Process gameProcess = null;
         List<string> failedDownloads = new List<string>();
         public Form1()
@@ -58,7 +61,7 @@ namespace WinFormsChan
 
             string configUrl = "https://avt.chansdonline.com/chanunity/window-standalone/config/WindowConfigData.json";
             string manifestFilename = "manifest.json";
-            string persistentPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data");
+            string persistentPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ChanDanGian", "Data");
             string localManifestPath = Path.Combine(persistentPath, manifestFilename);
 
             WindowsConfig config = await RetryDownload<WindowsConfig>(configUrl);

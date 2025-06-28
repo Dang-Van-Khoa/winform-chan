@@ -35,9 +35,9 @@
             // 
             button1.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             button1.Font = new Font("Segoe UI", 12F);
-            button1.Location = new Point(601, 379);
+            button1.Location = new Point(542, 343);
             button1.Name = "button1";
-            button1.Size = new Size(164, 49);
+            button1.Size = new Size(223, 85);
             button1.TabIndex = 0;
             button1.Text = "Chơi";
             button1.UseVisualStyleBackColor = true;
