@@ -1,0 +1,40 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Admin\\source\\repos\\WinFormsChan\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{AFB59A7C-8C91-4B18-A51A-2FE202CC0967}|WinFormsChan\\WinFormsChan.csproj|c:\\users\\admin\\source\\repos\\winformschan\\winformschan\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{AFB59A7C-8C91-4B18-A51A-2FE202CC0967}|WinFormsChan\\WinFormsChan.csproj|solutionrelative:winformschan\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Form1.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\Admin\\source\\repos\\WinFormsChan\\WinFormsChan\\Form1.cs",
+              "RelativeDocumentMoniker": "WinFormsChan\\Form1.cs",
+              "ToolTip": "C:\\Users\\Admin\\source\\repos\\WinFormsChan\\WinFormsChan\\Form1.cs [Design]",
+              "RelativeToolTip": "WinFormsChan\\Form1.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-28T16:50:03.92Z",
+              "EditorCaption": " [Design]"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{cce594b6-0c39-4442-ba28-10c64ac7e89f}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
