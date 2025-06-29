@@ -152,7 +152,7 @@ namespace WinFormsChan
                 button1.Text = "Chơi";
 
                 // Ghi manifest mới
-                File.WriteAllText(localManifestPath, JsonConvert.SerializeObject(build.windowInfo, Newtonsoft.Json.Formatting.Indented));
+                File.WriteAllText(localManifestPath, JsonConvert.SerializeObject(build, Newtonsoft.Json.Formatting.Indented));
                 AddListenerClick();
             }
             async void ReDownload()
