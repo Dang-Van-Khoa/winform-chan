@@ -16,7 +16,7 @@ namespace WinFormsChan
     {
         string gameExePath = Path.Combine(
     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-    "ChanDanGian", "Data", "window-standalone", "Chắn Dân Gian.exe"
+    "ChanDanGian", "chansd", "chansd.exe"
 );
         Process gameProcess = null;
         List<string> failedDownloads = new List<string>();
@@ -61,8 +61,8 @@ namespace WinFormsChan
 
             string configUrl = "https://avt.chansdonline.com/chanunity/window-standalone/config/WindowConfigData.json";
             string manifestFilename = "manifest.json";
-            string persistentPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ChanDanGian", "Data");
-            string localManifestPath = Path.Combine(persistentPath, manifestFilename);
+            string persistentPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ChanDanGian");
+            string localManifestPath = Path.Combine(persistentPath, "chansd", manifestFilename);
 
             WindowsConfig config = await RetryDownload<WindowsConfig>(configUrl);
             if (config == null || config.url.Count == 0)
@@ -70,6 +70,7 @@ namespace WinFormsChan
                 MessageBox.Show("Không thể tải config.");
                 button1.Text = "Lỗi cập nhật";
                 button1.Enabled = true;
+                ReDownload();
                 return;
             }
 
@@ -84,12 +85,13 @@ namespace WinFormsChan
                 MessageBox.Show("Không thể tải manifest.");
                 button1.Text = "Lỗi manifest";
                 button1.Enabled = true;
+                ReDownload();
                 return;
             }
 
-            List<WindowInfo> oldManifest = File.Exists(localManifestPath)
-                ? JsonConvert.DeserializeObject<List<WindowInfo>>(File.ReadAllText(localManifestPath))
-                : new List<WindowInfo>();
+            BuildWin oldManifest = File.Exists(localManifestPath)
+                ? JsonConvert.DeserializeObject<BuildWin>(File.ReadAllText(localManifestPath))
+                : new BuildWin();
 
             var filesToDownload = build.windowInfo.Where(f => f.IsNeedDownload(persistentPath)).ToList();
             long totalBytes = filesToDownload.Sum(f => f.len);
@@ -129,7 +131,7 @@ namespace WinFormsChan
 
             // Xoá file cũ không còn trong manifest mới
             var newPaths = new HashSet<string>(build.windowInfo.Select(f => f.savePath));
-            foreach (var old in oldManifest)
+            foreach (var old in oldManifest.windowInfo)
             {
                 if (!newPaths.Contains(old.savePath))
                 {
@@ -138,24 +140,22 @@ namespace WinFormsChan
                 }
             }
 
-            // Ghi manifest mới
-            File.WriteAllText(localManifestPath, JsonConvert.SerializeObject(build.windowInfo, Newtonsoft.Json.Formatting.Indented));
-
-            if (failedDownloads.Count > 0)
-            {
-                button1.Text = "Tải lỗi - Thử lại";
-                MessageBox.Show("Một số file không thể tải. Nhấn nút để thử lại.");
-            }
-            else
-            {
-                button1.Text = "Chơi";
-                //MessageBox.Show("Cập nhật hoàn tất!");
-            }
-
-            button1.Enabled = true;
 
             //MessageBox.Show("Cập nhật hoàn tất!");
             if (failedDownloads.Count > 0)
+            {
+                ReDownload();
+            }
+            else
+            {
+                button1.Enabled = true;
+                button1.Text = "Chơi";
+
+                // Ghi manifest mới
+                File.WriteAllText(localManifestPath, JsonConvert.SerializeObject(build.windowInfo, Newtonsoft.Json.Formatting.Indented));
+                AddListenerClick();
+            }
+            async void ReDownload()
             {
                 var result = MessageBox.Show("Một số file tải lỗi. Bạn có muốn thử lại?", "Tải lỗi", MessageBoxButtons.YesNo);
                 if (result == DialogResult.Yes)
@@ -163,10 +163,6 @@ namespace WinFormsChan
                     failedDownloads.Clear();
                     await Task.Run(() => StartUpdate());
                 }
-            }
-            else
-            {
-                AddListenerClick();
             }
         }
         private async Task<bool> DownloadFileWithProgress(string url, string fullPath, long expectedLength, Action<int> onProgress)

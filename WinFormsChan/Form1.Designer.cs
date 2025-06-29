@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             button1 = new Button();
             SuspendLayout();
             // 
@@ -52,6 +53,7 @@
             Controls.Add(button1);
             DoubleBuffered = true;
             ForeColor = SystemColors.ControlText;
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "Form1";
             Text = "Chắn Sân Đình";
             ResumeLayout(false);
