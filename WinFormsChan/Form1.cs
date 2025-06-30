@@ -46,7 +46,7 @@ namespace WinFormsChan
                     MessageBox.Show("Game đang chạy.");
                     return;
                 }
-
+                
                 Process.Start(gameExePath);
                 Application.Exit();
             }
@@ -109,11 +109,9 @@ namespace WinFormsChan
                 string dir = Path.GetDirectoryName(fullPath);
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
 
-                bool success = await DownloadFileWithProgress(url, fullPath, file.len, progress =>
+                bool success = await DownloadFileWithProgress(url, fullPath, file.len, (downloadedFile) =>
                 {
-                    long currentFileDownloaded = (long)(file.len * (progress / 100.0));
-                    long currentTotal = downloaded + currentFileDownloaded;
-
+                    long currentTotal = downloaded + downloadedFile;
                     double currentMB = currentTotal / (1024.0 * 1024.0);
                     double totalMB = totalBytes / (1024.0 * 1024.0);
 
@@ -168,7 +166,7 @@ namespace WinFormsChan
                 }
             }
         }
-        private async Task<bool> DownloadFileWithProgress(string url, string fullPath, long expectedLength, Action<int> onProgress)
+        private async Task<bool> DownloadFileWithProgress(string url, string fullPath, long expectedLength, Action<long> onProgress)
         {
             try
             {
@@ -186,8 +184,8 @@ namespace WinFormsChan
                     await fs.WriteAsync(buffer, 0, bytesRead);
                     downloaded += bytesRead;
 
-                    int percent = (int)((downloaded / (double)totalBytes) * 100);
-                    onProgress?.Invoke(percent);
+                    // Gửi progress theo số byte
+                    onProgress?.Invoke(downloaded);
                 }
 
                 return true;
