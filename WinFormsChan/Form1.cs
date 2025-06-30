@@ -36,15 +36,18 @@ namespace WinFormsChan
         }
         private void StartGame()
         {
+            string exeName = "chansd"; // Không cần .exe ở đây
             if (File.Exists(gameExePath))
             {
-                if (gameProcess != null && !gameProcess.HasExited)
+                // Kiểm tra nếu tiến trình đã chạy
+                var runningProcesses = Process.GetProcessesByName(exeName);
+                if (runningProcesses.Length > 0)
                 {
                     MessageBox.Show("Game đang chạy.");
                     return;
                 }
 
-                gameProcess = Process.Start(gameExePath);
+                Process.Start(gameExePath);
                 Application.Exit();
             }
             else
