@@ -29,48 +29,103 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
-            button1 = new Button();
+            btnPlayChan = new Button();
+            frameLeft = new PictureBox();
+            btnTabChan = new Button();
+            logo = new PictureBox();
+            ((System.ComponentModel.ISupportInitialize)frameLeft).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)logo).BeginInit();
             SuspendLayout();
             // 
-            // button1
+            // btnPlayChan
             // 
-            button1.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            button1.BackColor = Color.Transparent;
-            button1.BackgroundImage = Properties.Resources.btn_2;
-            button1.BackgroundImageLayout = ImageLayout.Zoom;
-            button1.FlatAppearance.BorderSize = 0;
-            button1.FlatAppearance.MouseDownBackColor = Color.Transparent;
-            button1.FlatAppearance.MouseOverBackColor = Color.Transparent;
-            button1.FlatStyle = FlatStyle.Flat;
-            button1.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
-            button1.ForeColor = Color.Yellow;
-            button1.Location = new Point(431, 320);
-            button1.Name = "button1";
-            button1.Padding = new Padding(0, 0, 0, 5);
-            button1.Size = new Size(334, 108);
-            button1.TabIndex = 0;
-            button1.Text = "Đang kiểm\ntra bản cập nhật...";
-            button1.UseCompatibleTextRendering = true;
-            button1.UseVisualStyleBackColor = false;
+            btnPlayChan.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnPlayChan.BackColor = Color.Transparent;
+            btnPlayChan.BackgroundImage = Properties.Resources.btn_Loading;
+            btnPlayChan.BackgroundImageLayout = ImageLayout.Zoom;
+            btnPlayChan.Cursor = Cursors.Hand;
+            btnPlayChan.FlatAppearance.BorderSize = 0;
+            btnPlayChan.FlatAppearance.MouseDownBackColor = Color.Transparent;
+            btnPlayChan.FlatAppearance.MouseOverBackColor = Color.Transparent;
+            btnPlayChan.FlatStyle = FlatStyle.Flat;
+            btnPlayChan.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
+            btnPlayChan.ForeColor = Color.FloralWhite;
+            btnPlayChan.Location = new Point(781, 497);
+            btnPlayChan.Name = "btnPlayChan";
+            btnPlayChan.Size = new Size(446, 154);
+            btnPlayChan.TabIndex = 0;
+            btnPlayChan.Text = "Đang kiểm\ntra bản cập nhật...";
+            btnPlayChan.UseCompatibleTextRendering = true;
+            btnPlayChan.UseVisualStyleBackColor = false;
+            // 
+            // frameLeft
+            // 
+            frameLeft.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
+            frameLeft.BackColor = Color.Transparent;
+            frameLeft.BackgroundImage = Properties.Resources.fr_L;
+            frameLeft.Enabled = false;
+            frameLeft.Location = new Point(0, -2);
+            frameLeft.Name = "frameLeft";
+            frameLeft.Size = new Size(118, 673);
+            frameLeft.TabIndex = 1;
+            frameLeft.TabStop = false;
+            // 
+            // btnTabChan
+            // 
+            btnTabChan.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            btnTabChan.BackColor = Color.Transparent;
+            btnTabChan.BackgroundImage = Properties.Resources.icon_app;
+            btnTabChan.BackgroundImageLayout = ImageLayout.Zoom;
+            btnTabChan.Cursor = Cursors.Hand;
+            btnTabChan.FlatAppearance.BorderSize = 0;
+            btnTabChan.FlatAppearance.MouseDownBackColor = Color.Transparent;
+            btnTabChan.FlatAppearance.MouseOverBackColor = Color.Transparent;
+            btnTabChan.FlatStyle = FlatStyle.Flat;
+            btnTabChan.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+            btnTabChan.ForeColor = SystemColors.ButtonHighlight;
+            btnTabChan.Location = new Point(12, 457);
+            btnTabChan.Name = "btnTabChan";
+            btnTabChan.Size = new Size(93, 98);
+            btnTabChan.TabIndex = 2;
+            btnTabChan.UseVisualStyleBackColor = false;
+            // 
+            // logo
+            // 
+            logo.BackColor = Color.Transparent;
+            logo.BackgroundImage = Properties.Resources.i_logoSD;
+            logo.BackgroundImageLayout = ImageLayout.Zoom;
+            logo.Location = new Point(12, 32);
+            logo.Name = "logo";
+            logo.Size = new Size(93, 108);
+            logo.TabIndex = 3;
+            logo.TabStop = false;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackgroundImage = Properties.Resources.bgLoading;
-            BackgroundImageLayout = ImageLayout.Zoom;
-            ClientSize = new Size(800, 450);
-            Controls.Add(button1);
+            BackgroundImage = Properties.Resources.bg;
+            BackgroundImageLayout = ImageLayout.Stretch;
+            ClientSize = new Size(1262, 673);
+            Controls.Add(logo);
+            Controls.Add(btnTabChan);
+            Controls.Add(frameLeft);
+            Controls.Add(btnPlayChan);
             DoubleBuffered = true;
             ForeColor = SystemColors.ControlText;
             Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "Form1";
             Text = "Chắn Sân Đình";
+            ((System.ComponentModel.ISupportInitialize)frameLeft).EndInit();
+            ((System.ComponentModel.ISupportInitialize)logo).EndInit();
             ResumeLayout(false);
         }
 
         #endregion
 
-        private Button button1;
+        private Button btnPlayChan;
+        private PictureBox frameLeft;
+        private Button btnTabChan;
+        private PictureBox logo;
     }
 }

@@ -27,12 +27,21 @@ namespace WinFormsChan
         }
         private void CheckVersion()
         {
-            StartUpdate();
+            CheckUpdate();
+            AddListenerClickChangeGame();
         }
 
-        private void AddListenerClick()
+        private void AddListenerClickChangeGame()
         {
-            button1.Click += (s, e) => StartGame();
+            
+        }
+        private void AddListenerClickPlayGame()
+        {
+            btnPlayChan.Enabled = true;
+            btnPlayChan.BackgroundImage = Properties.Resources.btn_Play;
+            btnPlayChan.Text = "";
+            btnPlayChan.Click -= (s, e) => StartUpdate();
+            btnPlayChan.Click += (s, e) => StartGame();
         }
         private void StartGame()
         {
@@ -48,58 +57,75 @@ namespace WinFormsChan
                 }
                 
                 Process.Start(gameExePath);
-                Application.Exit();
             }
             else
             {
                 MessageBox.Show("Không tìm thấy game.");
             }
         }
-
-        private async void StartUpdate()
+        string configUrl = "https://avt.chansdonline.com/chanunity/window-standalone/config/WindowConfigData.json";
+        static string manifestFilename = "manifest.json";
+        static string persistentPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ChanDanGian");
+        string localManifestPath = Path.Combine(persistentPath, "chansd", manifestFilename);
+        private List<WindowInfo> filesToDownload = new List<WindowInfo>();
+        string baseUrl = "";
+        BuildWin build = new BuildWin();
+        BuildWin oldManifest = new BuildWin();
+        private async void CheckUpdate()
         {
-            button1.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
-            button1.Text = "Đang kiểm\ntra bản cập nhật...";
-
-            button1.Enabled = false;
-
-            string configUrl = "https://avt.chansdonline.com/chanunity/window-standalone/config/WindowConfigData.json";
-            string manifestFilename = "manifest.json";
-            string persistentPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ChanDanGian");
-            string localManifestPath = Path.Combine(persistentPath, "chansd", manifestFilename);
+            btnPlayChan.BackgroundImage = Properties.Resources.btn_Loading;
+            btnPlayChan.Text = "Đang kiểm\ntra bản cập nhật...";
 
             WindowsConfig config = await RetryDownload<WindowsConfig>(configUrl);
             if (config == null || config.url.Count == 0)
             {
                 MessageBox.Show("Không thể tải config.");
-                button1.Text = "Lỗi cập nhật";
-                button1.Enabled = true;
+                btnPlayChan.Text = "Lỗi cập nhật";
+                btnPlayChan.Enabled = true;
                 ReDownload();
                 return;
             }
 
             Random rnd = new Random();
             string selectedUrl = config.url[rnd.Next(0, config.url.Count)];
-            string baseUrl = $"{selectedUrl}/{config.version}/";
+            baseUrl = $"{selectedUrl}/{config.version}/";
             string manifestUrl = baseUrl + manifestFilename;
 
-            BuildWin build = await RetryDownload<BuildWin>(manifestUrl);
+            build = await RetryDownload<BuildWin>(manifestUrl);
             if (build == null || build.windowInfo.Count == 0)
             {
                 MessageBox.Show("Không thể tải manifest.");
-                button1.Text = "Lỗi manifest";
-                button1.Enabled = true;
+                btnPlayChan.Text = "Lỗi manifest";
+                btnPlayChan.Enabled = true;
                 ReDownload();
                 return;
             }
 
-            BuildWin oldManifest = File.Exists(localManifestPath)
+            oldManifest = File.Exists(localManifestPath)
                 ? JsonConvert.DeserializeObject<BuildWin>(File.ReadAllText(localManifestPath))
                 : new BuildWin();
 
-            var filesToDownload = build.windowInfo.Where(f => f.IsNeedDownload(persistentPath)).ToList();
+            filesToDownload = build.windowInfo.Where(f => f.IsNeedDownload(persistentPath)).ToList();
+
+            if(filesToDownload.Count > 0)
+            {
+                btnPlayChan.BackgroundImage = Properties.Resources.btn_Update;
+                btnPlayChan.Text = $"";
+                btnPlayChan.Click += (s, e) => StartUpdate();
+            }
+            else
+            {
+                AddListenerClickPlayGame();
+            }
+        }
+        private async void StartUpdate()
+        {
             long totalBytes = filesToDownload.Sum(f => f.len);
+            double totalMB = totalBytes / (1024.0 * 1024.0);
             long downloaded = 0;
+
+            btnPlayChan.BackgroundImage = Properties.Resources.btn_Loading;
+            btnPlayChan.Text = $"Đang tải...\n0 MB / {totalMB:F1} MB";
 
             failedDownloads.Clear();
 
@@ -114,11 +140,11 @@ namespace WinFormsChan
                 {
                     long currentTotal = downloaded + downloadedFile;
                     double currentMB = currentTotal / (1024.0 * 1024.0);
-                    double totalMB = totalBytes / (1024.0 * 1024.0);
+                    
 
-                    button1.Invoke(() =>
+                    btnPlayChan.Invoke(() =>
                     {
-                        button1.Text = $"Đang tải...\n{currentMB:F1} MB / {totalMB:F1} MB";
+                        btnPlayChan.Text = $"Đang tải...\n{currentMB:F1} MB / {totalMB:F1} MB";
                     });
                 });
                 if (!success)
@@ -150,22 +176,18 @@ namespace WinFormsChan
             }
             else
             {
-                button1.Enabled = true;
-                button1.Font = new Font("Segoe UI", 31F, FontStyle.Bold);
-                button1.Text = "Chơi";
-
                 // Ghi manifest mới
                 File.WriteAllText(localManifestPath, JsonConvert.SerializeObject(build, Newtonsoft.Json.Formatting.Indented));
-                AddListenerClick();
+                AddListenerClickPlayGame();
             }
-            async void ReDownload()
+        }
+        async void ReDownload()
+        {
+            var result = MessageBox.Show("Một số file tải lỗi. Bạn có muốn thử lại?", "Tải lỗi", MessageBoxButtons.YesNo);
+            if (result == DialogResult.Yes)
             {
-                var result = MessageBox.Show("Một số file tải lỗi. Bạn có muốn thử lại?", "Tải lỗi", MessageBoxButtons.YesNo);
-                if (result == DialogResult.Yes)
-                {
-                    failedDownloads.Clear();
-                    await Task.Run(() => StartUpdate());
-                }
+                failedDownloads.Clear();
+                await Task.Run(() => CheckUpdate());
             }
         }
         private async Task<bool> DownloadFileWithProgress(string url, string fullPath, long expectedLength, Action<long> onProgress)
