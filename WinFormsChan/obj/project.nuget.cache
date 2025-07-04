@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "emS8kKbUkNw=",
+  "dgSpecHash": "GUAbuhIrQlM=",
   "success": true,
-  "projectFilePath": "C:\\Users\\dangv\\source\\repos\\winform-chan\\WinFormsChan\\WinFormsChan.csproj",
+  "projectFilePath": "C:\\Users\\Admin\\source\\repos\\WinFormsChan\\WinFormsChan\\WinFormsChan.csproj",
   "expectedPackageFiles": [
-    "C:\\Users\\dangv\\.nuget\\packages\\newtonsoft.json\\13.0.3\\newtonsoft.json.13.0.3.nupkg.sha512"
+    "C:\\Users\\Admin\\.nuget\\packages\\newtonsoft.json\\13.0.3\\newtonsoft.json.13.0.3.nupkg.sha512"
   ],
   "logs": []
 }

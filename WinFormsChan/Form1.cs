@@ -58,7 +58,8 @@ namespace WinFormsChan
 
         private async void StartUpdate()
         {
-            button1.Text = "Đang kiểm tra bản cập nhật...";
+            button1.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
+            button1.Text = "Đang kiểm\ntra bản cập nhật...";
 
             button1.Enabled = false;
 
@@ -117,7 +118,7 @@ namespace WinFormsChan
 
                     button1.Invoke(() =>
                     {
-                        button1.Text = $"Đang tải... {currentMB:F1} MB / {totalMB:F1} MB";
+                        button1.Text = $"Đang tải...\n{currentMB:F1} MB / {totalMB:F1} MB";
                     });
                 });
                 if (!success)
@@ -150,6 +151,7 @@ namespace WinFormsChan
             else
             {
                 button1.Enabled = true;
+                button1.Font = new Font("Segoe UI", 31F, FontStyle.Bold);
                 button1.Text = "Chơi";
 
                 // Ghi manifest mới

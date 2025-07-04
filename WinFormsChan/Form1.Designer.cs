@@ -35,13 +35,23 @@
             // button1
             // 
             button1.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            button1.Font = new Font("Segoe UI", 12F);
-            button1.Location = new Point(542, 343);
+            button1.BackColor = Color.Transparent;
+            button1.BackgroundImage = Properties.Resources.btn_2;
+            button1.BackgroundImageLayout = ImageLayout.Zoom;
+            button1.FlatAppearance.BorderSize = 0;
+            button1.FlatAppearance.MouseDownBackColor = Color.Transparent;
+            button1.FlatAppearance.MouseOverBackColor = Color.Transparent;
+            button1.FlatStyle = FlatStyle.Flat;
+            button1.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
+            button1.ForeColor = Color.Yellow;
+            button1.Location = new Point(431, 320);
             button1.Name = "button1";
-            button1.Size = new Size(223, 85);
+            button1.Padding = new Padding(0, 0, 0, 5);
+            button1.Size = new Size(334, 108);
             button1.TabIndex = 0;
-            button1.Text = "Chơi";
-            button1.UseVisualStyleBackColor = true;
+            button1.Text = "Đang kiểm\ntra bản cập nhật...";
+            button1.UseCompatibleTextRendering = true;
+            button1.UseVisualStyleBackColor = false;
             // 
             // Form1
             // 
