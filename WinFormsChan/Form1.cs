@@ -16,7 +16,7 @@ namespace WinFormsChan
     {
         string gameExePath = Path.Combine(
     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-    "ChanDanGian", "chansd", "chansd.exe"
+    "ChanSanDinh", "chansd", "chansd.exe"
 );
         Process gameProcess = null;
         List<string> failedDownloads = new List<string>();
@@ -89,7 +89,7 @@ namespace WinFormsChan
         }
         string configUrl = "https://avt.chansdonline.com/chanunity/window-standalone/config/WindowConfigData.json";
         static string manifestFilename = "manifest.json";
-        static string persistentPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ChanDanGian");
+        static string persistentPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ChanSanDinh");
         string localManifestPath = Path.Combine(persistentPath, "chansd", manifestFilename);
         private List<WindowInfo> filesToDownload = new List<WindowInfo>();
         string baseUrl = "";
