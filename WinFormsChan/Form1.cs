@@ -59,12 +59,17 @@ namespace WinFormsChan
         //    btnTabToTom.FlatAppearance.BorderSize = 0;
         //    btnTabChan.FlatAppearance.BorderSize = 3;
         //}
+
+        void StartUpdate_Handle(object sender, EventArgs e)
+        {
+            StartUpdate();
+        }
         private void AddListenerClickPlayGame()
         {
             btnPlayChan.Enabled = true;
             btnPlayChan.BackgroundImage = Properties.Resources.btn_Play;
             btnPlayChan.Text = "";
-            btnPlayChan.Click -= (s, e) => StartUpdate();
+            btnPlayChan.Click -= StartUpdate_Handle;
             btnPlayChan.Click += (s, e) => StartGame();
         }
         private void StartGame()
@@ -135,7 +140,7 @@ namespace WinFormsChan
             {
                 btnPlayChan.BackgroundImage = Properties.Resources.btn_Update;
                 btnPlayChan.Text = $"";
-                btnPlayChan.Click += (s, e) => StartUpdate();
+                btnPlayChan.Click += StartUpdate_Handle;
             }
             else
             {
@@ -302,7 +307,7 @@ public class WindowInfo
 
 public class BuildWin
 {
-    public List<WindowInfo> windowInfo { get; set; }
+    public List<WindowInfo> windowInfo = new List<WindowInfo>();
 }
 
 sealed class CRC32 : HashAlgorithm
