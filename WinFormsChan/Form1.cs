@@ -27,14 +27,38 @@ namespace WinFormsChan
         }
         private void CheckVersion()
         {
+            //ShowChan();
             CheckUpdate();
-            AddListenerClickChangeGame();
+            //AddListenerClickChangeGame();
         }
 
-        private void AddListenerClickChangeGame()
-        {
-            
-        }
+        //private void AddListenerClickChangeGame()
+        //{
+        //    btnTabChan.Click += (s, e) => ShowChan();
+        //    btnTabToTom.Click += (s, e) => ShowToTom();
+        //}
+
+        //private void ShowToTom()
+        //{
+        //    BackgroundImage = Properties.Resources.bg_TT;
+
+        //    btnPlayToTom.Show();
+        //    btnPlayChan.Hide();
+
+        //    btnTabToTom.FlatAppearance.BorderSize = 3;
+        //    btnTabChan.FlatAppearance.BorderSize = 0;
+        //}
+
+        //private void ShowChan()
+        //{
+        //    BackgroundImage = Properties.Resources.bg;
+
+        //    btnPlayChan.Show();
+        //    btnPlayToTom.Hide();
+
+        //    btnTabToTom.FlatAppearance.BorderSize = 0;
+        //    btnTabChan.FlatAppearance.BorderSize = 3;
+        //}
         private void AddListenerClickPlayGame()
         {
             btnPlayChan.Enabled = true;

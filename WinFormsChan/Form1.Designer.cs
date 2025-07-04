@@ -30,11 +30,7 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             btnPlayChan = new Button();
-            frameLeft = new PictureBox();
-            btnTabChan = new Button();
-            logo = new PictureBox();
-            ((System.ComponentModel.ISupportInitialize)frameLeft).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)logo).BeginInit();
+            btnPlayToTom = new Button();
             SuspendLayout();
             // 
             // btnPlayChan
@@ -58,47 +54,25 @@
             btnPlayChan.UseCompatibleTextRendering = true;
             btnPlayChan.UseVisualStyleBackColor = false;
             // 
-            // frameLeft
+            // btnPlayToTom
             // 
-            frameLeft.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
-            frameLeft.BackColor = Color.Transparent;
-            frameLeft.BackgroundImage = Properties.Resources.fr_L;
-            frameLeft.Enabled = false;
-            frameLeft.Location = new Point(0, -2);
-            frameLeft.Name = "frameLeft";
-            frameLeft.Size = new Size(118, 673);
-            frameLeft.TabIndex = 1;
-            frameLeft.TabStop = false;
-            // 
-            // btnTabChan
-            // 
-            btnTabChan.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnTabChan.BackColor = Color.Transparent;
-            btnTabChan.BackgroundImage = Properties.Resources.icon_app;
-            btnTabChan.BackgroundImageLayout = ImageLayout.Zoom;
-            btnTabChan.Cursor = Cursors.Hand;
-            btnTabChan.FlatAppearance.BorderSize = 0;
-            btnTabChan.FlatAppearance.MouseDownBackColor = Color.Transparent;
-            btnTabChan.FlatAppearance.MouseOverBackColor = Color.Transparent;
-            btnTabChan.FlatStyle = FlatStyle.Flat;
-            btnTabChan.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
-            btnTabChan.ForeColor = SystemColors.ButtonHighlight;
-            btnTabChan.Location = new Point(12, 457);
-            btnTabChan.Name = "btnTabChan";
-            btnTabChan.Size = new Size(93, 98);
-            btnTabChan.TabIndex = 2;
-            btnTabChan.UseVisualStyleBackColor = false;
-            // 
-            // logo
-            // 
-            logo.BackColor = Color.Transparent;
-            logo.BackgroundImage = Properties.Resources.i_logoSD;
-            logo.BackgroundImageLayout = ImageLayout.Zoom;
-            logo.Location = new Point(12, 32);
-            logo.Name = "logo";
-            logo.Size = new Size(93, 108);
-            logo.TabIndex = 3;
-            logo.TabStop = false;
+            btnPlayToTom.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnPlayToTom.BackColor = Color.Transparent;
+            btnPlayToTom.BackgroundImage = Properties.Resources.btn_Play;
+            btnPlayToTom.BackgroundImageLayout = ImageLayout.Zoom;
+            btnPlayToTom.Cursor = Cursors.Hand;
+            btnPlayToTom.FlatAppearance.BorderSize = 0;
+            btnPlayToTom.FlatAppearance.MouseDownBackColor = Color.Transparent;
+            btnPlayToTom.FlatAppearance.MouseOverBackColor = Color.Transparent;
+            btnPlayToTom.FlatStyle = FlatStyle.Flat;
+            btnPlayToTom.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
+            btnPlayToTom.ForeColor = Color.FloralWhite;
+            btnPlayToTom.Location = new Point(781, 497);
+            btnPlayToTom.Name = "btnPlayToTom";
+            btnPlayToTom.Size = new Size(446, 154);
+            btnPlayToTom.TabIndex = 5;
+            btnPlayToTom.UseCompatibleTextRendering = true;
+            btnPlayToTom.UseVisualStyleBackColor = false;
             // 
             // Form1
             // 
@@ -107,25 +81,19 @@
             BackgroundImage = Properties.Resources.bg;
             BackgroundImageLayout = ImageLayout.Stretch;
             ClientSize = new Size(1262, 673);
-            Controls.Add(logo);
-            Controls.Add(btnTabChan);
-            Controls.Add(frameLeft);
             Controls.Add(btnPlayChan);
+            Controls.Add(btnPlayToTom);
             DoubleBuffered = true;
             ForeColor = SystemColors.ControlText;
             Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "Form1";
             Text = "Chắn Sân Đình";
-            ((System.ComponentModel.ISupportInitialize)frameLeft).EndInit();
-            ((System.ComponentModel.ISupportInitialize)logo).EndInit();
             ResumeLayout(false);
         }
 
         #endregion
 
         private Button btnPlayChan;
-        private PictureBox frameLeft;
-        private Button btnTabChan;
-        private PictureBox logo;
+        private Button btnPlayToTom;
     }
 }
