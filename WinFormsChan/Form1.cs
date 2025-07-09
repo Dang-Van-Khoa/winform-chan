@@ -223,13 +223,15 @@ namespace WinFormsChan
         {
             try
             {
-                var request = WebRequest.CreateHttp(url);
-                using var response = await request.GetResponseAsync();
-                using var stream = response.GetResponseStream();
-                using var fs = new FileStream(fullPath, FileMode.Create, FileAccess.Write, FileShare.None);
+                using var httpClient = new HttpClient(HttpClientHandlerWithDecompression());
+                using var response = await httpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+                response.EnsureSuccessStatusCode();
 
-                long totalBytes = response.ContentLength > 0 ? response.ContentLength : expectedLength;
+                long totalBytes = response.Content.Headers.ContentLength ?? expectedLength;
                 long downloaded = 0;
+
+                using var stream = await response.Content.ReadAsStreamAsync();
+                using var fs = new FileStream(fullPath, FileMode.Create, FileAccess.Write, FileShare.None);
                 byte[] buffer = new byte[8192];
                 int bytesRead;
                 while ((bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
@@ -237,7 +239,6 @@ namespace WinFormsChan
                     await fs.WriteAsync(buffer, 0, bytesRead);
                     downloaded += bytesRead;
 
-                    // Gửi progress theo số byte
                     onProgress?.Invoke(downloaded);
                 }
 
@@ -248,14 +249,23 @@ namespace WinFormsChan
                 return false;
             }
         }
+
+        private static HttpClientHandler HttpClientHandlerWithDecompression()
+        {
+            return new HttpClientHandler
+            {
+                AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate
+            };
+        }
+
         private async Task<T> RetryDownload<T>(string url, int maxRetries = 3)
         {
-            using var client = new WebClient();
+            using var httpClient = new HttpClient();
             for (int i = 0; i < maxRetries; i++)
             {
                 try
                 {
-                    string json = await client.DownloadStringTaskAsync(url);
+                    string json = await httpClient.GetStringAsync(url);
                     return JsonConvert.DeserializeObject<T>(json);
                 }
                 catch
@@ -263,9 +273,9 @@ namespace WinFormsChan
                     await Task.Delay(1000);
                 }
             }
+
             return default;
         }
-
     }
 }
    
