@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Net;
 using System.Runtime.Intrinsics.Arm;
 using System.Security.Cryptography;
@@ -92,20 +93,20 @@ namespace WinFormsChan
                 MessageBox.Show("Không tìm thấy game.");
             }
         }
-        string configUrl = "https://avt.chansdonline.com/chanunity/window-standalone/config/WindowConfigData.json";
+        string configUrl = "https://avt.chansdonline.com/chanunity/standalone/config/WindowConfigData.json";
         static string manifestFilename = "manifest.json";
         static string persistentPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ChanSanDinh");
         string localManifestPath = Path.Combine(persistentPath, "chansd", manifestFilename);
-        private List<WindowInfo> filesToDownload = new List<WindowInfo>();
+        private List<StandaloneInfo> filesToDownload = new List<StandaloneInfo>();
         string baseUrl = "";
-        BuildWin build = new BuildWin();
-        BuildWin oldManifest = new BuildWin();
+        BuildStandalone build = new BuildStandalone();
+        BuildStandalone oldManifest = new BuildStandalone();
         private async void CheckUpdate()
         {
             btnPlayChan.BackgroundImage = Properties.Resources.btn_Loading;
             btnPlayChan.Text = "Đang kiểm\ntra bản cập nhật...";
 
-            WindowsConfig config = await RetryDownload<WindowsConfig>(configUrl);
+            StandaloneConfig config = await RetryDownload<StandaloneConfig>(configUrl);
             if (config == null || config.url.Count == 0)
             {
                 MessageBox.Show("Không thể tải config.");
@@ -120,8 +121,8 @@ namespace WinFormsChan
             baseUrl = $"{selectedUrl}/{config.version}/";
             string manifestUrl = baseUrl + manifestFilename;
 
-            build = await RetryDownload<BuildWin>(manifestUrl);
-            if (build == null || build.windowInfo.Count == 0)
+            build = await RetryDownload<BuildStandalone>(manifestUrl);
+            if (build == null || build.standaloneInfo.Count == 0)
             {
                 MessageBox.Show("Không thể tải manifest.");
                 btnPlayChan.Text = "Lỗi manifest";
@@ -131,10 +132,10 @@ namespace WinFormsChan
             }
 
             oldManifest = File.Exists(localManifestPath)
-                ? JsonConvert.DeserializeObject<BuildWin>(File.ReadAllText(localManifestPath))
-                : new BuildWin();
+                ? JsonConvert.DeserializeObject<BuildStandalone>(File.ReadAllText(localManifestPath))
+                : new BuildStandalone();
 
-            filesToDownload = build.windowInfo.Where(f => f.IsNeedDownload(persistentPath)).ToList();
+            filesToDownload = build.standaloneInfo.Where(f => f.IsNeedDownload(persistentPath)).ToList();
 
             if(filesToDownload.Count > 0)
             {
@@ -187,8 +188,8 @@ namespace WinFormsChan
             }
 
             // Xoá file cũ không còn trong manifest mới
-            var newPaths = new HashSet<string>(build.windowInfo.Select(f => f.savePath));
-            foreach (var old in oldManifest.windowInfo)
+            var newPaths = new HashSet<string>(build.standaloneInfo.Select(f => f.savePath));
+            foreach (var old in oldManifest.standaloneInfo)
             {
                 if (!newPaths.Contains(old.savePath))
                 {
@@ -206,9 +207,68 @@ namespace WinFormsChan
             else
             {
                 // Ghi manifest mới
+                btnPlayChan.Text = "Đang cài đặt\nbản vá...";
                 File.WriteAllText(localManifestPath, JsonConvert.SerializeObject(build, Newtonsoft.Json.Formatting.Indented));
-                AddListenerClickPlayGame();
+                ExtractZipFiles(filesToDownload.Select(f => Path.Combine(persistentPath, f.savePath)).ToArray(), AddListenerClickPlayGame);
             }
+        }
+
+        public static void ExtractZipFiles(string[] zipFilePaths, Action playGame)
+        {
+            if (zipFilePaths == null || zipFilePaths.Length == 0)
+            {
+                MessageBox.Show("Danh sách file zip rỗng.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            foreach (string zipPath in zipFilePaths)
+            {
+                try
+                {
+                    if (!File.Exists(zipPath))
+                    {
+                        MessageBox.Show($"Không tìm thấy file zip: {zipPath}", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        continue;
+                    }
+
+                    string zipFolder = Path.GetDirectoryName(zipPath);
+                    string extractTo = Path.Combine(zipFolder); // Thư mục đích
+
+                    // Tạo thư mục nếu chưa có
+                    if (!Directory.Exists(extractTo))
+                        Directory.CreateDirectory(extractTo);
+
+                    using (ZipArchive archive = ZipFile.OpenRead(zipPath))
+                    {
+                        foreach (ZipArchiveEntry entry in archive.Entries)
+                        {
+                            string fullPath = Path.Combine(extractTo, entry.FullName);
+
+                            // Nếu là thư mục
+                            if (string.IsNullOrEmpty(entry.Name))
+                            {
+                                Directory.CreateDirectory(fullPath);
+                                continue;
+                            }
+
+                            // Đảm bảo thư mục cha tồn tại
+                            string parentDir = Path.GetDirectoryName(fullPath);
+                            if (!Directory.Exists(parentDir))
+                                Directory.CreateDirectory(parentDir);
+
+                            // Ghi đè nếu tồn tại
+                            entry.ExtractToFile(fullPath, overwrite: true);
+                        }
+                    }
+
+                    //MessageBox.Show($"✅ Đã giải nén:\n{zipPath} → {extractTo}", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"❌ Lỗi khi giải nén {zipPath}:\n{ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            playGame?.Invoke();
         }
         async void ReDownload()
         {
@@ -280,13 +340,13 @@ namespace WinFormsChan
 }
    
 
-public class WindowsConfig
+public class StandaloneConfig
 {
     public string version { get; set; }
     public List<string> url { get; set; }
 }
 
-public class WindowInfo
+public class StandaloneInfo
 {
     public string savePath { get; set; }
     public long len { get; set; }
@@ -315,9 +375,9 @@ public class WindowInfo
     }
 }
 
-public class BuildWin
+public class BuildStandalone
 {
-    public List<WindowInfo> windowInfo = new List<WindowInfo>();
+    public List<StandaloneInfo> standaloneInfo = new List<StandaloneInfo>();
 }
 
 sealed class CRC32 : HashAlgorithm
