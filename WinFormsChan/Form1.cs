@@ -87,6 +87,7 @@ namespace WinFormsChan
                 }
                 
                 Process.Start(gameExePath);
+                Application.Exit();
             }
             else
             {
